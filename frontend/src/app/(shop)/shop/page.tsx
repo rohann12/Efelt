@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ShopFilters, type ShopParams } from "./ShopFilters";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ShopToolbar } from "./ShopFilters";
+import { shopHref, type ShopParams } from "./shopParams";
 import { ProductGrid } from "@/components/ProductCard";
 import { Button } from "@/components/ui/button";
 import { serverGet } from "@/lib/server-api";
@@ -58,73 +60,93 @@ export default async function ShopPage({ searchParams }: { searchParams: SearchP
 
   const title = params.q ? `Results for “${params.q}”` : (data?.category?.name ?? "Shop all");
 
-  const pageHref = (page: number) => {
-    const next = new URLSearchParams();
-    Object.entries({ ...params, page: String(page) }).forEach(([k, v]) => {
-      if (v && v !== "false") next.set(k, String(v));
-    });
-    return `/shop?${next}`;
-  };
+  const pageHref = (page: number) => shopHref({ ...params, page });
 
   return (
-    <div className="container-page py-8">
-      <div className="mb-6">
-        <h1 className="text-3xl font-semibold sm:text-4xl">{title}</h1>
-        {data?.category?.description && <p className="mt-2 text-muted-foreground">{data.category.description}</p>}
-        {data && (
-          <p className="mt-1 text-sm text-muted-foreground">
-            {data.total} product{data.total === 1 ? "" : "s"}
-          </p>
+    <div className="container-page pt-8 pb-4 sm:pt-12">
+      <header className="mb-8 max-w-2xl">
+        <p className="mb-2 text-sm font-semibold tracking-[0.18em] text-primary uppercase">
+          {params.q ? "Search" : data?.category ? "Collection" : "The shop"}
+        </p>
+        <h1 className="text-4xl leading-[1.05] font-semibold sm:text-5xl">{title}</h1>
+        {data?.category?.description && (
+          <p className="mt-3 text-lg text-muted-foreground">{data.category.description}</p>
         )}
+      </header>
+
+      <div className="sticky top-16 z-30 -mx-4 mb-6 bg-background/85 px-4 py-3 backdrop-blur-md sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+        <ShopToolbar params={params} categories={categories ?? []} />
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-[240px_1fr]">
-        {/* key: reset the form when the URL changes (e.g. header search) */}
-        <ShopFilters key={JSON.stringify(params)} params={params} categories={categories ?? []} />
+      {data && data.items.length > 0 && (
+        <p className="mb-4 text-sm font-medium text-muted-foreground">
+          {data.total} {data.total === 1 ? "piece" : "pieces"}
+        </p>
+      )}
 
-        <div>
-          {!data ? (
-            <div className="rounded-xl border border-dashed p-10 text-center text-muted-foreground">
-              We couldn&apos;t load products right now. Please try again shortly.
-            </div>
-          ) : data.items.length === 0 ? (
-            <div className="rounded-xl border border-dashed p-10 text-center">
-              <p className="font-semibold">Nothing matches those filters.</p>
-              <Button asChild variant="link">
-                <Link href="/shop">Clear filters</Link>
-              </Button>
-            </div>
-          ) : (
-            <>
-              <ProductGrid products={data.items} />
-              {data.totalPages > 1 && (
-                <nav className="mt-10 flex items-center justify-center gap-3" aria-label="Pagination">
-                  {data.page > 1 ? (
-                    <Button asChild variant="outline">
-                      <Link href={pageHref(data.page - 1)}>Previous</Link>
-                    </Button>
-                  ) : (
-                    <Button variant="outline" disabled>
-                      Previous
-                    </Button>
-                  )}
-                  <span className="text-sm text-muted-foreground">
-                    Page {data.page} of {data.totalPages}
-                  </span>
-                  {data.page < data.totalPages ? (
-                    <Button asChild variant="outline">
-                      <Link href={pageHref(data.page + 1)}>Next</Link>
-                    </Button>
-                  ) : (
-                    <Button variant="outline" disabled>
-                      Next
-                    </Button>
-                  )}
-                </nav>
-              )}
-            </>
+      {!data ? (
+        <EmptyState title="We couldn’t load products right now." text="Please try again in a moment." />
+      ) : data.items.length === 0 ? (
+        <EmptyState title="Nothing matches those filters." text="Try a different search or clear the filters.">
+          <Button asChild variant="outline" className="mt-5">
+            <Link href="/shop">Clear filters</Link>
+          </Button>
+        </EmptyState>
+      ) : (
+        <>
+          <ProductGrid products={data.items} />
+          {data.totalPages > 1 && (
+            <nav className="mt-14 flex items-center justify-center gap-2" aria-label="Pagination">
+              <PageLink href={data.page > 1 ? pageHref(data.page - 1) : null} label="Previous page">
+                <ArrowLeft />
+              </PageLink>
+              {Array.from({ length: data.totalPages }, (_, i) => i + 1).map((n) => (
+                <Link
+                  key={n}
+                  href={pageHref(n)}
+                  aria-current={n === data.page ? "page" : undefined}
+                  className={
+                    n === data.page
+                      ? "grid size-11 place-items-center rounded-full bg-foreground font-semibold text-background"
+                      : "grid size-11 place-items-center rounded-full font-semibold text-foreground/70 transition hover:bg-card hover:text-foreground"
+                  }
+                >
+                  {n}
+                </Link>
+              ))}
+              <PageLink href={data.page < data.totalPages ? pageHref(data.page + 1) : null} label="Next page">
+                <ArrowRight />
+              </PageLink>
+            </nav>
           )}
-        </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function PageLink({ href, label, children }: { href: string | null; label: string; children: React.ReactNode }) {
+  const cls = "grid size-11 place-items-center rounded-full border border-foreground/15 bg-card/80 [&_svg]:size-4";
+  return href ? (
+    <Link href={href} aria-label={label} className={`${cls} transition hover:border-foreground/30 hover:bg-card`}>
+      {children}
+    </Link>
+  ) : (
+    <span aria-hidden className={`${cls} opacity-40`}>
+      {children}
+    </span>
+  );
+}
+
+function EmptyState({ title, text, children }: { title: string; text: string; children?: React.ReactNode }) {
+  return (
+    <div className="relative overflow-hidden rounded-[2rem] bg-card/70 px-6 py-16 text-center">
+      <div aria-hidden className="blob felt absolute -top-10 -left-10 size-40 bg-secondary/70" />
+      <div aria-hidden className="blob felt absolute -right-8 -bottom-12 size-36 bg-accent" />
+      <div className="relative">
+        <p className="font-display text-2xl font-semibold">{title}</p>
+        <p className="mt-2 text-muted-foreground">{text}</p>
+        {children}
       </div>
     </div>
   );

@@ -3,7 +3,10 @@ import UserRepo from "../db/repository/UserRepo";
 import JwtService from "../service/JwtService";
 import HttpError from "../utils/HttpError";
 
-/** Requires a valid Bearer token and loads the user (so isAdmin is always fresh). */
+/**
+ * Requires a valid Bearer token and loads the user from the database. Permissions
+ * (isAdmin) always come from that row, never from the token's claims.
+ */
 export async function requireAuth(req: Request, _res: Response, next: NextFunction) {
   const header = req.headers.authorization ?? "";
   const token = header.startsWith("Bearer ") ? header.slice(7) : null;

@@ -24,6 +24,7 @@ function withUuidParams(router: Router) {
 const auth = Router();
 auth.post("/otp/request", rateLimit({ windowMs: 60 * 60 * 1000, max: 20 }), AuthController.requestOtp);
 auth.post("/otp/verify", rateLimit({ windowMs: 15 * 60 * 1000, max: 30 }), AuthController.verifyOtp);
+auth.post("/refresh", rateLimit({ windowMs: 15 * 60 * 1000, max: 60 }), requireAuth, AuthController.refresh);
 auth.get("/me", requireAuth, AuthController.me);
 auth.patch("/me", requireAuth, AuthController.updateMe);
 

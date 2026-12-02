@@ -23,6 +23,12 @@ interface SelectProps {
   placeholder?: string;
   disabled?: boolean;
   className?: string;
+  /** Extra classes for the trigger button, e.g. a pill shape in toolbars. */
+  triggerClassName?: string;
+  /** Text before the selected label, e.g. "Sort:". */
+  prefix?: string;
+  /** Which edge the list lines up with. */
+  align?: "start" | "end";
   "aria-invalid"?: boolean;
 }
 
@@ -37,6 +43,9 @@ export function Select({
   placeholder = "Select…",
   disabled,
   className,
+  triggerClassName,
+  prefix,
+  align = "start",
   "aria-invalid": invalid,
 }: SelectProps) {
   const autoId = React.useId();
@@ -163,13 +172,15 @@ export function Select({
           if (!open) onBlur?.();
         }}
         className={cn(
-          "flex h-10 w-full min-w-0 items-center justify-between gap-2 rounded-md border border-input bg-card pl-3 pr-2.5 text-left text-base shadow-xs transition outline-none md:text-sm",
-          "hover:border-ring/50 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30",
+          "flex h-11 w-full min-w-0 items-center justify-between gap-2 rounded-xl border border-input bg-card pl-3.5 pr-3 text-left text-base font-medium text-foreground shadow-xs transition outline-none",
+          "hover:border-foreground/35 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30",
           "disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20",
           open && "border-ring ring-[3px] ring-ring/30",
+          triggerClassName,
         )}
       >
         <span className={cn("truncate", !selected && "text-muted-foreground")}>
+          {prefix ? <span className="mr-1 font-normal text-muted-foreground">{prefix}</span> : null}
           {selected ? selected.label : placeholder}
         </span>
         <ChevronDown
@@ -188,8 +199,9 @@ export function Select({
           role="listbox"
           tabIndex={-1}
           className={cn(
-            "absolute left-0 z-50 max-h-64 w-full min-w-44 overflow-y-auto overscroll-contain rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-lg shadow-foreground/10",
+            "absolute z-50 max-h-72 w-full min-w-52 overflow-y-auto overscroll-contain rounded-2xl border border-border bg-popover p-1.5 text-popover-foreground shadow-lg shadow-foreground/10",
             "animate-pop-in",
+            align === "end" ? "right-0" : "left-0",
             dropUp ? "bottom-full mb-1.5" : "top-full mt-1.5",
           )}
         >
@@ -208,17 +220,17 @@ export function Select({
                 onClick={() => choose(i)}
                 style={{ paddingLeft: `${0.625 + depth * 0.875}rem` }}
                 className={cn(
-                  "flex cursor-pointer select-none items-center gap-2 rounded-md py-2 pr-2.5 text-sm transition-colors",
+                  "flex cursor-pointer select-none items-center gap-2 rounded-xl py-2.5 pr-2.5 text-[0.9375rem] transition-colors",
                   i === active && "bg-accent text-accent-foreground",
                   isSelected && "font-semibold text-primary",
-                  depth > 0 && !isSelected && "text-foreground/85",
+                  depth > 0 && !isSelected && "text-foreground/90",
                 )}
               >
                 {depth > 0 ? (
                   <span aria-hidden className="h-px w-2 shrink-0 bg-muted-foreground/50" />
                 ) : null}
                 <span className="flex-1 truncate">{o.label}</span>
-                {o.note ? <span className="shrink-0 text-xs font-normal text-muted-foreground">{o.note}</span> : null}
+                {o.note ? <span className="shrink-0 text-sm font-normal text-muted-foreground">{o.note}</span> : null}
                 <Check aria-hidden className={cn("size-4 shrink-0", isSelected ? "opacity-100" : "opacity-0")} />
               </li>
             );

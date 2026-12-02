@@ -4,27 +4,29 @@
 
 /* Warm, handmade palette: oat cream, terracotta, sage. */
 :root {
-  --radius: 0.75rem;
-  --background: oklch(0.975 0.012 80);
+  --radius: 1rem;
+  --background: oklch(0.973 0.014 80);
   --foreground: oklch(0.28 0.03 45);
-  --card: oklch(0.993 0.006 80);
+  --card: oklch(0.995 0.005 85);
   --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
   --primary: oklch(0.58 0.13 38);
   --primary-foreground: oklch(0.985 0.01 80);
-  --secondary: oklch(0.91 0.035 140);
+  --secondary: oklch(0.91 0.04 145);
   --secondary-foreground: oklch(0.32 0.05 145);
-  --muted: oklch(0.945 0.016 75);
-  --muted-foreground: oklch(0.5 0.03 50);
-  --accent: oklch(0.93 0.04 65);
+  --muted: oklch(0.948 0.016 78);
+  --muted-foreground: oklch(0.45 0.03 50);
+  --accent: oklch(0.935 0.035 68);
   --accent-foreground: oklch(0.32 0.04 45);
   --destructive: oklch(0.56 0.2 27);
   --success: oklch(0.55 0.11 150);
   --warning: oklch(0.72 0.14 75);
-  --border: oklch(0.89 0.02 70);
-  --input: oklch(0.86 0.022 70);
+  --border: oklch(0.9 0.018 72);
+  --input: oklch(0.78 0.025 65);
   --ring: oklch(0.58 0.13 38);
+  /* Wool-felt fibres and speckle, laid over solid colours with the `felt` utility. */
+  --felt-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.6 0 0 0 -0.78'/%3E%3C/filter%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='2' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1.5 0 0 0 0.62'/%3E%3C/filter%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.015 0.22' numOctaves='2' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.9 0 0 0 -0.42'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23a)' opacity='0.5'/%3E%3Crect width='100%' height='100%' filter='url(%23b)' opacity='0.35'/%3E%3Crect width='100%' height='100%' filter='url(%23c)' opacity='0.35'/%3E%3C/svg%3E");
 }
 
 @theme inline {
@@ -62,6 +64,14 @@
   }
   body {
     @apply bg-background font-sans text-foreground antialiased;
+    /* Soft, organic colour washes behind everything. */
+    background-image:
+      radial-gradient(55rem 38rem at 105% -8%, color-mix(in oklch, var(--secondary) 60%, transparent), transparent 62%),
+      radial-gradient(48rem 34rem at -12% 18%, color-mix(in oklch, var(--accent) 75%, transparent), transparent 60%);
+    background-attachment: fixed;
+  }
+  ::selection {
+    background: color-mix(in oklch, var(--primary) 25%, transparent);
   }
   h1,
   h2,
@@ -76,16 +86,35 @@
   outline-offset: -8px;
 }
 
+/* Felt texture over an element's solid background colour (bg-* stays underneath). */
+@utility felt {
+  background-image: var(--felt-texture);
+  background-size: 240px 240px;
+}
+
+/* Pebble-like rounded shape for decorative accents. */
+@utility blob {
+  border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%;
+}
+
+/* Hide scrollbars on horizontal pill rows while keeping them scrollable. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 @utility container-page {
-  @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+  @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
 }
 
 /* react-phone-number-input */
 .PhoneInput {
-  @apply flex h-11 w-full items-center gap-2 rounded-md border border-input bg-card pr-3 pl-1.5 shadow-xs transition focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/30;
+  @apply flex h-11 w-full items-center gap-2 rounded-xl border border-input bg-card pr-3.5 pl-1.5 shadow-xs transition hover:border-foreground/35 focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/30;
 }
 .PhoneInputInput {
-  @apply h-full flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground;
+  @apply h-full min-w-0 flex-1 bg-transparent text-base font-medium text-foreground outline-none placeholder:font-normal placeholder:text-muted-foreground;
 }
 
 /* Dropdown list open animation. */

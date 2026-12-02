@@ -6,9 +6,11 @@ import logger from "../utils/logger";
 import JwtService from "./JwtService";
 import SmsService from "./SmsService";
 
-const OTP_TTL_MS = 5 * 60 * 1000;
-const RESEND_COOLDOWN_MS = 60 * 1000;
-const MAX_SENDS_PER_HOUR = 5;
+const OTP_TTL_MS = env.otp.ttlMinutes * 60 * 1000;
+/** 0 = no wait between codes. */
+const RESEND_COOLDOWN_MS = env.otp.resendSeconds * 1000;
+/** 0 = no hourly cap. */
+const MAX_SENDS_PER_HOUR = env.otp.maxPerHour;
 const MAX_VERIFY_ATTEMPTS = 5;
 
 function hashCode(phone: string, code: string) {
@@ -24,13 +26,15 @@ function safeEqual(a: string, b: string) {
 export default class AuthService {
   static async requestOtp(phone: string) {
     const latest = await OtpRepo.latestFor(phone);
-    if (latest && Date.now() - latest.createdAt.getTime() < RESEND_COOLDOWN_MS) {
+    if (RESEND_COOLDOWN_MS > 0 && latest && Date.now() - latest.createdAt.getTime() < RESEND_COOLDOWN_MS) {
       const wait = Math.ceil((RESEND_COOLDOWN_MS - (Date.now() - latest.createdAt.getTime())) / 1000);
       throw HttpError.tooMany(`Please wait ${wait}s before requesting another code`);
     }
-    const sentLastHour = await OtpRepo.countSince(phone, new Date(Date.now() - 60 * 60 * 1000));
-    if (sentLastHour >= MAX_SENDS_PER_HOUR) {
-      throw HttpError.tooMany("Too many codes requested. Try again in an hour.");
+    if (MAX_SENDS_PER_HOUR > 0) {
+      const sentLastHour = await OtpRepo.countSince(phone, new Date(Date.now() - 60 * 60 * 1000));
+      if (sentLastHour >= MAX_SENDS_PER_HOUR) {
+        throw HttpError.tooMany("Too many codes requested. Try again in an hour.");
+      }
     }
 
     const code = crypto.randomInt(0, 1_000_000).toString().padStart(6, "0");
@@ -38,7 +42,7 @@ export default class AuthService {
 
     let sent: boolean;
     try {
-      sent = await SmsService.send(phone, `Your verification code is ${code}. It expires in 5 minutes.`);
+      sent = await SmsService.send(phone, `Your verification code is ${code}. It expires in ${env.otp.ttlMinutes} minutes.`);
     } catch (err) {
       logger.error(`SMS send failed for ${phone}: ${(err as Error).message}`);
       throw new HttpError(502, "Could not send the SMS. Check the number and try again.");
@@ -74,7 +78,7 @@ export default class AuthService {
 
     const existing = await UserRepo.findByPhone(phone);
     const user = await UserRepo.upsertOnLogin(phone, env.adminPhones.includes(phone));
-    const token = JwtService.sign({ sub: user.id, phone: user.phone });
+    const token = JwtService.sign({ sub: user.id, phone: user.phone, isAdmin: user.isAdmin });
 
     return {
       token,

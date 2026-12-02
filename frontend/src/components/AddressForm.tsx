@@ -81,7 +81,6 @@ export function AddressForm({
           rules={{ validate: (v) => (v && isValidPhoneNumber(v)) || "Enter a valid phone number" }}
           render={({ field }) => (
             <PhoneInput
-              international
               defaultCountry={DEFAULT_COUNTRY}
               countrySelectComponent={PhoneCountrySelect}
               value={field.value}

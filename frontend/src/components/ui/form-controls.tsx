@@ -2,25 +2,25 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 const fieldBase =
-  "w-full min-w-0 rounded-md border border-input bg-card px-3 text-base shadow-xs transition outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 md:text-sm";
+  "w-full min-w-0 rounded-xl border border-input bg-card px-3.5 text-base font-medium text-foreground shadow-xs transition outline-none placeholder:font-normal placeholder:text-muted-foreground hover:border-foreground/35 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:bg-muted disabled:text-foreground/70 aria-invalid:border-destructive aria-invalid:ring-destructive/20";
 
 function Input({ className, type, ...props }: React.ComponentProps<"input">) {
-  return <input type={type} data-slot="input" className={cn(fieldBase, "h-10 py-1", className)} {...props} />;
+  return <input type={type} data-slot="input" className={cn(fieldBase, "h-11 py-1", className)} {...props} />;
 }
 
 function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
-  return <textarea data-slot="textarea" className={cn(fieldBase, "min-h-24 py-2", className)} {...props} />;
+  return <textarea data-slot="textarea" className={cn(fieldBase, "min-h-28 py-2.5 leading-relaxed", className)} {...props} />;
 }
 
 
 function Label({ className, ...props }: React.ComponentProps<"label">) {
-  return <label data-slot="label" className={cn("text-sm font-semibold leading-none", className)} {...props} />;
+  return <label data-slot="label" className={cn("text-[0.9375rem] font-semibold leading-none text-foreground", className)} {...props} />;
 }
 
 function Checkbox({ className, label, ...props }: React.ComponentProps<"input"> & { label: React.ReactNode }) {
   return (
-    <label className={cn("inline-flex cursor-pointer items-center gap-2 text-sm", className)}>
-      <input type="checkbox" className="size-4 accent-[var(--primary)]" {...props} />
+    <label className={cn("inline-flex cursor-pointer items-center gap-2.5 text-[0.9375rem] font-medium", className)}>
+      <input type="checkbox" className="size-[1.125rem] accent-[var(--primary)]" {...props} />
       {label}
     </label>
   );
@@ -47,9 +47,9 @@ function Field({
       <Label htmlFor={htmlFor}>{label}</Label>
       {children}
       {error ? (
-        <p className="text-xs font-medium text-destructive">{error}</p>
+        <p className="text-sm font-medium text-destructive">{error}</p>
       ) : hint ? (
-        <p className="text-xs text-muted-foreground">{hint}</p>
+        <p className="text-sm text-muted-foreground">{hint}</p>
       ) : null}
     </div>
   );

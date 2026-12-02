@@ -22,7 +22,7 @@ function Slot({ char, isActive, hasFakeCaret }: SlotProps) {
   return (
     <div
       className={cn(
-        "relative grid h-14 w-11 place-items-center rounded-lg border bg-card text-2xl font-semibold transition sm:w-12",
+        "relative grid h-14 w-11 place-items-center rounded-lg border border-input bg-card text-2xl font-semibold text-foreground transition sm:w-12",
         isActive && "border-ring ring-[3px] ring-ring/30",
       )}
     >
@@ -136,7 +136,6 @@ export function LoginFlow({ redirectTo }: { redirectTo: string }) {
             </div>
             <Field label="Phone number">
               <PhoneInput
-                international
                 defaultCountry={DEFAULT_COUNTRY}
                 countrySelectComponent={PhoneCountrySelect}
                 value={phone}
@@ -152,8 +151,15 @@ export function LoginFlow({ redirectTo }: { redirectTo: string }) {
         )}
 
         {step === "code" && (
-          <div className="grid gap-5">
+          <form
+            className="grid gap-5"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (code.length === 6 && !loading) verify();
+            }}
+          >
             <button
+              type="button"
               className="flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
               onClick={() => setStep("phone")}
             >
@@ -169,7 +175,6 @@ export function LoginFlow({ redirectTo }: { redirectTo: string }) {
               maxLength={6}
               value={code}
               onChange={setCode}
-              onComplete={(v: string) => verify(v)}
               autoFocus
               disabled={loading}
               containerClassName="flex justify-center"
@@ -181,7 +186,7 @@ export function LoginFlow({ redirectTo }: { redirectTo: string }) {
                 </div>
               )}
             />
-            <Button size="lg" loading={loading} disabled={code.length !== 6} onClick={() => verify()}>
+            <Button type="submit" size="lg" loading={loading} disabled={code.length !== 6}>
               Verify & continue
             </Button>
             <p className="text-center text-sm text-muted-foreground">
@@ -189,12 +194,17 @@ export function LoginFlow({ redirectTo }: { redirectTo: string }) {
               {resendIn > 0 ? (
                 <span>Resend in {resendIn}s</span>
               ) : (
-                <button className="font-semibold text-primary hover:underline" onClick={sendCode} disabled={loading}>
+                <button
+                  type="button"
+                  className="font-semibold text-primary hover:underline"
+                  onClick={sendCode}
+                  disabled={loading}
+                >
                   Resend code
                 </button>
               )}
             </p>
-          </div>
+          </form>
         )}
 
         {step === "profile" && (

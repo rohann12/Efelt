@@ -188,10 +188,10 @@ export function CountryPicker({
         className={cn(
           "flex items-center gap-2 text-left outline-none transition disabled:cursor-not-allowed disabled:opacity-50",
           compact
-            ? "h-8 rounded-md pl-1.5 pr-1 text-sm font-medium hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/40"
+            ? "h-9 rounded-md pl-1.5 pr-1 text-base font-medium hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/40"
             : cn(
-                "h-10 w-full rounded-md border border-input bg-card pl-3 pr-2.5 text-base shadow-xs md:text-sm",
-                "hover:border-ring/50 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30",
+                "h-11 w-full rounded-xl border border-input bg-card pl-3.5 pr-3 text-base font-medium text-foreground shadow-xs",
+                "hover:border-foreground/35 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30",
                 "data-invalid:border-destructive",
                 open && "border-ring ring-[3px] ring-ring/30",
               ),
@@ -217,7 +217,7 @@ export function CountryPicker({
       {open ? (
         <div
           className={cn(
-            "animate-pop-in absolute left-0 z-50 overflow-hidden rounded-lg border border-border bg-popover text-popover-foreground shadow-lg shadow-foreground/10",
+            "animate-pop-in absolute left-0 z-50 overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-lg shadow-foreground/10",
             compact ? "w-72 max-w-[calc(100vw-2rem)]" : "w-full min-w-64",
             dropUp ? "bottom-full mb-1.5" : "top-full mt-1.5",
             compact && (dropUp ? "mb-2.5" : "mt-2.5"),
@@ -237,7 +237,7 @@ export function CountryPicker({
               placeholder="Search country or code"
               aria-controls={listId}
               aria-activedescendant={results[active] ? `${listId}-${results[active].code}` : undefined}
-              className="h-10 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+              className="h-11 w-full bg-transparent text-base outline-none placeholder:text-muted-foreground"
             />
           </div>
           <ul ref={listRef} id={listId} role="listbox" className="max-h-64 overflow-y-auto overscroll-contain p-1">
@@ -257,7 +257,7 @@ export function CountryPicker({
                     onPointerDown={(e) => e.preventDefault()}
                     onClick={() => choose(item)}
                     className={cn(
-                      "flex cursor-pointer select-none items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors",
+                      "flex cursor-pointer select-none items-center gap-2.5 rounded-xl px-2.5 py-2.5 text-[0.9375rem] transition-colors",
                       i === active && "bg-accent text-accent-foreground",
                       isSelected && "font-semibold text-primary",
                     )}
@@ -265,7 +265,7 @@ export function CountryPicker({
                     <Flag code={item.code} />
                     <span className="flex-1 truncate">{item.name}</span>
                     {showDialCode ? (
-                      <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{item.dial}</span>
+                      <span className="shrink-0 text-sm tabular-nums text-muted-foreground">{item.dial}</span>
                     ) : null}
                     <Check aria-hidden className={cn("size-4 shrink-0", isSelected ? "opacity-100" : "opacity-0")} />
                   </li>

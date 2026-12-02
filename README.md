@@ -23,7 +23,7 @@ Customers browse and fill a cart without an account, then log in with a one-time
 - Categories: nested, ordered, can be hidden (hides everything beneath).
 - Orders: filter/search, move through Pending → Confirmed → Shipped → Delivered (marks COD paid), or Cancel (restocks).
 
-The admin is whoever's phone number is listed in `ADMIN_PHONES`.
+Admins are users with `is_admin = true` in the database. Phone numbers listed in `ADMIN_PHONES` are made admin when they log in; logging in never removes admin, so to revoke it set `is_admin = false` (and remove the number from `ADMIN_PHONES`). The API checks the database on every admin request, and the web app refreshes the session on each visit, so changes apply without logging out.
 
 ## Run it locally
 
@@ -52,7 +52,7 @@ Without Twilio settings, OTP codes are printed in the API console and shown in a
 
 ## Money
 
-All prices are stored as integers in minor units (paisa/cents): `49900` = 499.00. The admin form takes normal decimal prices and converts them.
+All prices are stored as integers in minor units (paisa): `49900` = Rs. 499. The store uses Nepali rupees (`NPR`), shown as `Rs. 1,23,456`. The admin form takes normal decimal prices and converts them.
 Set the same currency in `STORE_CURRENCY` (backend) and `NEXT_PUBLIC_CURRENCY` (frontend).
 
 ## Changing the schema

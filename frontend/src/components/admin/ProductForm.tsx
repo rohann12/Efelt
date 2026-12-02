@@ -12,7 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox, Field, Input, Textarea } from "@/components/ui/form-controls";
 import { Select } from "@/components/ui/select";
 import { deleteData, errorMessage, getData, postData, putData } from "@/lib/api";
-import { CURRENCY, toMajor, toMinor } from "@/lib/utils";
+import { CURRENCY_SYMBOL, toMajor, toMinor } from "@/lib/utils";
 import type { Category, ProductDetail } from "@/types";
 
 interface VariantValues {
@@ -166,7 +166,7 @@ export function ProductForm({ product }: { product?: ProductDetail }) {
                   <Field label="Option name" error={e?.name?.message}>
                     <Input {...register(`variants.${i}.name`, { required: "Required" })} />
                   </Field>
-                  <Field label={`Price (${CURRENCY})`} error={e?.price?.message}>
+                  <Field label={`Price (${CURRENCY_SYMBOL})`} error={e?.price?.message}>
                     <Input inputMode="decimal" {...register(`variants.${i}.price`, money)} />
                   </Field>
                   <Field label="Was (optional)" error={e?.compareAtPrice?.message}>

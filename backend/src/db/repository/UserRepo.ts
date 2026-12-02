@@ -23,12 +23,19 @@ export default class UserRepo {
     return row ?? null;
   }
 
-  /** Creates the user on first login, and keeps isAdmin in sync with ADMIN_PHONES. */
-  static async upsertOnLogin(phone: string, isAdmin: boolean) {
+  /**
+   * Creates the user on first login. The database's is_admin is the source of truth:
+   * a phone listed in ADMIN_PHONES is promoted to admin, but logging in never removes
+   * admin. To revoke it, set is_admin = false (and drop the number from ADMIN_PHONES).
+   */
+  static async upsertOnLogin(phone: string, grantAdmin: boolean) {
     const [row] = await db
       .insert(usersTable)
-      .values({ phone, isAdmin })
-      .onConflictDoUpdate({ target: usersTable.phone, set: { isAdmin } })
+      .values({ phone, isAdmin: grantAdmin })
+      .onConflictDoUpdate({
+        target: usersTable.phone,
+        set: { isAdmin: grantAdmin ? sql`true` : sql`${usersTable.isAdmin}` },
+      })
       .returning();
     return row;
   }
