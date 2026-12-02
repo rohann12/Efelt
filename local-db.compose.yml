@@ -1,0 +1,18 @@
+# Local Postgres for development
+# docker compose -f local-db.compose.yml up -d
+services:
+  postgres:
+    image: postgres:16
+    container_name: felt-postgres
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: felt
+      POSTGRES_USER: felt_user
+      POSTGRES_PASSWORD: felt_pass
+    volumes:
+      - felt_postgres_data:/var/lib/postgresql/data
+
+volumes:
+  felt_postgres_data:
